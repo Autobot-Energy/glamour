@@ -172,7 +172,17 @@ func (tr *ANSIRenderer) NewElement(node ast.Node, source []byte) Element {
 		n := node.(*ast.Text)
 		s := string(n.Segment.Value(source))
 
-		if n.HardLineBreak() || n.SoftLineBreak() {
+		switch {
+		case n.HardLineBreak(), n.SoftLineBreak() && startsWithBullet(n.NextSibling(), source):
+			// A line break the paragraph keeps even when it joins its
+			// soft-wrapped lines: a hard break, or a line that starts with
+			// a bullet character such as "•".
+			s += keptLineBreak
+		case n.SoftLineBreak() && !ctx.options.PreserveNewLines:
+			// Soft-wrapped source lines join, here and in list items, so
+			// the text is wrapped once, at the renderer's width.
+			s += " "
+		case n.SoftLineBreak():
 			s += "\n"
 		}
 		return Element{

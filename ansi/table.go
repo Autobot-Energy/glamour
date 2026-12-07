@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"strings"
 
 	"charm.land/lipgloss/v2"
 	"charm.land/lipgloss/v2/table"
@@ -17,6 +18,10 @@ type TableElement struct {
 	header   []string
 	row      []string
 	source   []byte
+
+	// The cells of a fitted table, see Options.FittedTables.
+	fittedHeader []string
+	fittedRows   [][]string
 
 	tableImages []tableLink
 	tableLinks  []tableLink
@@ -136,8 +141,15 @@ func (e *TableElement) Finish(_ io.Writer, ctx RenderContext) error {
 	e.setStyles(ctx)
 	e.setBorders(ctx)
 
+	drawn := ctx.table.lipgloss.String()
+	if ctx.options.FittedTables {
+		drawn = strings.TrimSuffix(e.renderFitted(ctx, ctx.table.fittedHeader, ctx.table.fittedRows,
+			int(ctx.blockStack.Width(ctx))), "\n")
+	}
+	ctx.table.fittedHeader, ctx.table.fittedRows = nil, nil
+
 	ow := ctx.blockStack.Current().Block
-	if _, err := ow.WriteString(ctx.table.lipgloss.String()); err != nil {
+	if _, err := ow.WriteString(drawn); err != nil {
 		return fmt.Errorf("glamour: error writing to buffer: %w", err)
 	}
 
@@ -157,6 +169,7 @@ func (e *TableRowElement) Finish(_ io.Writer, ctx RenderContext) error {
 	}
 
 	ctx.table.lipgloss.Row(ctx.table.row...)
+	ctx.table.fittedRows = append(ctx.table.fittedRows, ctx.table.row)
 	ctx.table.row = []string{}
 	return nil
 }
@@ -168,6 +181,7 @@ func (e *TableHeadElement) Finish(_ io.Writer, ctx RenderContext) error {
 	}
 
 	ctx.table.lipgloss.Headers(ctx.table.header...)
+	ctx.table.fittedHeader = ctx.table.header
 	ctx.table.header = []string{}
 	return nil
 }
@@ -176,6 +190,16 @@ func (e *TableHeadElement) Finish(_ io.Writer, ctx RenderContext) error {
 func (e *TableCellElement) Render(_ io.Writer, ctx RenderContext) error {
 	var b bytes.Buffer
 	style := ctx.options.Styles.Table.StylePrimitive
+	if e.Head && ctx.options.FittedTables {
+		// A fitted table's header reads like strong text.
+		strong := ctx.options.Styles.Strong
+		if strong.Bold != nil {
+			style.Bold = strong.Bold
+		}
+		if strong.Color != nil {
+			style.Color = strong.Color
+		}
+	}
 	for _, child := range e.Children {
 		if r, ok := child.(StyleOverriderElementRenderer); ok {
 			if err := r.StyleOverrideRender(&b, ctx, style); err != nil {

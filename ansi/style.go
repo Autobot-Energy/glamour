@@ -91,6 +91,9 @@ type StyleTable struct {
 	CenterSeparator *string `json:"center_separator,omitempty"`
 	ColumnSeparator *string `json:"column_separator,omitempty"`
 	RowSeparator    *string `json:"row_separator,omitempty"`
+	// BorderColor colors the separators of a fitted table, see
+	// Options.FittedTables.
+	BorderColor *string `json:"border_color,omitempty"`
 }
 
 // StyleConfig is used to configure the styling behavior of an ANSIRenderer.

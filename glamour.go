@@ -343,10 +343,12 @@ func (tr *TermRenderer) Write(b []byte) (int, error) {
 // Close must be called after writing to TermRenderer. You can then retrieve
 // the rendered markdown by calling Read.
 func (tr *TermRenderer) Close() error {
-	err := tr.md.Convert(tr.buf.Bytes(), &tr.renderBuf)
+	var out bytes.Buffer
+	err := tr.md.Convert(tr.buf.Bytes(), &out)
 	if err != nil {
 		return fmt.Errorf("glamour: error converting markdown: %w", err)
 	}
+	_, _ = tr.renderBuf.Write(ansi.ResolveKeptLineBreaks(out.Bytes()))
 
 	tr.buf.Reset()
 	return nil
@@ -366,7 +368,7 @@ func (tr *TermRenderer) RenderBytes(in []byte) ([]byte, error) {
 	// there and recopy the document at every step.
 	buf.Grow(len(in) * 3)
 	err := tr.md.Convert(in, &buf)
-	return buf.Bytes(), err
+	return ansi.ResolveKeptLineBreaks(buf.Bytes()), err
 }
 
 // GraphicsCommands returns the out-of-band graphics protocol sequences

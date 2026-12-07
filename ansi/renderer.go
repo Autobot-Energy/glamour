@@ -48,9 +48,12 @@ const (
 
 // Options is used to configure an ANSIRenderer.
 type Options struct {
-	BaseURL          string
-	WordWrap         int
-	TableWrap        *bool
+	BaseURL   string
+	WordWrap  int
+	TableWrap *bool
+	// FittedTables sizes table columns from their content and never splits
+	// a word; a table too wide even then is stacked, one block per row.
+	FittedTables     bool
 	InlineTableLinks bool
 	PreserveNewLines bool
 	Styles           StyleConfig
