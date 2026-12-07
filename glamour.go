@@ -179,6 +179,17 @@ func WithWordWrap(wordWrap int) TermRendererOption {
 	}
 }
 
+// WithFittedTables sizes table columns from their content and never splits
+// a word: a column is at least as wide as its longest word, and short
+// columns stay on one line. A table too wide even then is drawn as one block
+// per row, a "Header: value" line per cell.
+func WithFittedTables() TermRendererOption {
+	return func(tr *TermRenderer) error {
+		tr.ansiOptions.FittedTables = true
+		return nil
+	}
+}
+
 // WithTableWrap controls whether table content will wrap if too long.
 // This is true by default. If false, table content will be truncated with an
 // ellipsis if too long to fit.

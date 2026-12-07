@@ -169,7 +169,7 @@ func (e *TableElement) renderFitted(ctx RenderContext, header []string, rows [][
 		lines := make([][]string, n)
 		height := 1
 		for j, c := range cells {
-			lines[j] = strings.Split(lipgloss.Wrap(c, widths[j], ""), "\n")
+			lines[j] = strings.Split(wrapWords(c, widths[j]), "\n")
 			height = max(height, len(lines[j]))
 		}
 		return lines, height
@@ -221,6 +221,18 @@ func (e *TableElement) renderFitted(ctx RenderContext, header []string, rows [][
 		writeRow(r)
 	}
 	return out.String()
+}
+
+// nonBreakingHyphen stands in for "-" while a cell is wrapped: the wrapper
+// breaks lines after any hyphen, which would split words such as
+// "api-gateway-production".
+const nonBreakingHyphen = "\u2011"
+
+// wrapWords wraps s at width, breaking lines at spaces only, and keeps its
+// styles and hyperlinks on every line.
+func wrapWords(s string, width int) string {
+	s = strings.ReplaceAll(s, "-", nonBreakingHyphen)
+	return strings.ReplaceAll(lipgloss.Wrap(s, width, ""), nonBreakingHyphen, "-")
 }
 
 // align pads s to width w, as the column's alignment says.
