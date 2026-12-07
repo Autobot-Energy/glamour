@@ -1,0 +1,5 @@
+{
+  "about": "forge CI (Autobot-Energy/factory ci/README.md): the checks of .github/workflows/build.yml (charmbracelet/meta's build: go build, go test) plus go vet, run on forge for every push to autobot and every pull request.",
+  "command": "go build ./... && go vet ./... && go test ./...",
+  "timeoutMin": 20
+}
