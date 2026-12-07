@@ -52,6 +52,9 @@ type Options struct {
 	WordWrap  int
 	TableWrap *bool
 	// FittedTables sizes table columns from their content and never splits
+	// LinkRewriter, when set, maps a link's resolved address to the one its
+	// OSC 8 hyperlink opens, e.g. a local file to a custom URL scheme.
+	LinkRewriter func(link string) string
 	// a word; a table too wide even then is stacked, one block per row.
 	FittedTables     bool
 	InlineTableLinks bool

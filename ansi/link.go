@@ -26,7 +26,7 @@ type LinkElement struct {
 func (e *LinkElement) Render(w io.Writer, ctx RenderContext) error {
 	// Make OSC 8 hyperlink token.
 	link := resolveRelativeURL(e.BaseURL, e.URL)
-	e.hyperlink, e.resetHyperlink, e.validURL = makeHyperlink(link)
+	e.hyperlink, e.resetHyperlink, e.validURL = makeHyperlink(rewriteLink(ctx, link))
 
 	// When inline hyperlinks are enabled and the URL is valid, render only
 	// the link text (underlined, hyperlinked) and hide the URL.
@@ -101,6 +101,15 @@ func (e *LinkElement) renderHrefPart(w io.Writer, ctx RenderContext, link string
 		}
 	}
 	return nil
+}
+
+// rewriteLink returns the address a hyperlink to link opens, as
+// Options.LinkRewriter says. The text shows link itself.
+func rewriteLink(ctx RenderContext, link string) string {
+	if ctx.options.LinkRewriter == nil {
+		return link
+	}
+	return ctx.options.LinkRewriter(link)
 }
 
 // makeHyperlink takes a URL and returns an OSC 8 hyperlink token.

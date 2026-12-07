@@ -179,6 +179,16 @@ func WithWordWrap(wordWrap int) TermRendererOption {
 	}
 }
 
+// WithLinkRewriter maps each link's resolved address to the address its OSC
+// 8 hyperlink opens, e.g. a local file to a custom URL scheme; the rendered
+// text still shows the link's own address.
+func WithLinkRewriter(rewrite func(link string) string) TermRendererOption {
+	return func(tr *TermRenderer) error {
+		tr.ansiOptions.LinkRewriter = rewrite
+		return nil
+	}
+}
+
 // WithFittedTables sizes table columns from their content and never splits
 // a word: a column is at least as wide as its longest word, and short
 // columns stay on one line. A table too wide even then is drawn as one block
