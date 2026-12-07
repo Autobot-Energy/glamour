@@ -43,7 +43,7 @@ func (s BlockStack) Indent() uint {
 		}
 		token := uint(1)
 		if v.Style.IndentToken != nil {
-			token = max(token, uint(ansi.StringWidth(*v.Style.IndentToken))) //nolint:gosec
+			token = max(token, uint(ansi.StringWidth(*v.Style.IndentToken)))
 		}
 		i += *v.Style.Indent * token
 	}

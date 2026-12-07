@@ -247,6 +247,8 @@ func (e *TableElement) align(s string, w, col int) string {
 		return strings.Repeat(" ", gap) + s
 	case astext.AlignCenter:
 		return strings.Repeat(" ", gap/2) + s + strings.Repeat(" ", gap-gap/2)
+	case astext.AlignLeft, astext.AlignNone:
+		return s + strings.Repeat(" ", gap)
 	default:
 		return s + strings.Repeat(" ", gap)
 	}
